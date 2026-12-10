@@ -1,0 +1,47 @@
+<div class="page-head">
+  <div>
+    <h1>Kategori</h1>
+    <p class="lede">Kelompokkan barang agar mudah dicari.</p>
+  </div>
+  <button class="btn btn-primary" id="add-category" type="button">+ Tambah kategori</button>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Daftar kategori</h2></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Nama</th><th>Deskripsi</th><th class="right">Aksi</th></tr></thead>
+    <tbody>
+    {% for c in categories %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td class="muted">{{ c.description or '-' }}</td>
+        <td class="right">
+          <button class="icon-btn" type="button" data-edit-category="{{ c.id }}"
+                  data-name="{{ c.name }}" data-description="{{ c.description or '' }}"
+                  aria-label="Ubah {{ c.name }}">✎</button>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">Belum ada kategori.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<dialog class="modal" id="category-modal">
+  <form id="category-form" method="dialog">
+    <h2 id="category-modal-title">Tambah kategori</h2>
+    <input type="hidden" name="id">
+    <div class="form-grid">
+      <label class="span-2">Nama<input name="name" required maxlength="100"></label>
+      <label class="span-2">Deskripsi<textarea name="description" rows="3"></textarea></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-quiet" type="button" data-close>Tutup</button>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+<script src="/static/js/categories.js"></script>

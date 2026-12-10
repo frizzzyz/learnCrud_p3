@@ -1,0 +1,64 @@
+<div class="page-head">
+  <div>
+    <h1>Peminjaman</h1>
+    <p class="lede">Ajukan, setujui, serahkan, lalu catat pengembalian.</p>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <a class="tab {{ 'is-active' if not status_filter }}" href="/peminjaman">Semua</a>
+  {% for s in statuses %}
+  <a class="tab {{ 'is-active' if status_filter == s }}" href="/peminjaman?status={{ s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Transaksi</h2>
+    <div class="search search-inline">
+      <input id="table-search" type="search" placeholder="Cari peminjam…" aria-label="Cari">
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table class="table" id="loans-table">
+    <thead>
+      <tr><th>#</th><th>Peminjam</th><th>Mulai</th><th>Rencana kembali</th><th>Status</th><th class="right">Aksi</th></tr>
+    </thead>
+    <tbody>
+    {% for loan in loans %}
+      <tr>
+        <td class="mono">#{{ '%04d' % loan.id }}</td>
+        <td>{{ loan.user.name }}</td>
+        <td>{{ loan.loan_date | date }}</td>
+        <td>{{ loan.return_date | date }}</td>
+        <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+        <td class="right">
+          <a class="btn btn-quiet btn-sm" href="/peminjaman/{{ loan.id }}">Lihat</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">Belum ada peminjaman.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if not is_admin %}
+<section class="card">
+  <div class="card-head"><h2>Ajukan peminjaman</h2></div>
+  <form id="loan-form" class="form-grid">
+    <label>Tanggal mulai<input name="loan_date" type="date" required></label>
+    <label>Rencana kembali<input name="return_date" type="date" required></label>
+    <div class="span-2" id="loan-lines"></div>
+    <p class="hint span-2">Tambah barang satu per satu. Stok dicek lagi saat disimpan.</p>
+    <div class="modal-actions span-2">
+      <button class="btn btn-quiet" type="button" id="add-line">+ Barang</button>
+      <button class="btn btn-primary" type="submit" id="submit-loan">Ajukan</button>
+    </div>
+  </form>
+  <p id="loan-note" class="alert" role="status"></p>
+</section>
+{% endif %}
+<script type="application/json" id="items-data">{{ items_data | tojson }}</script>
+<script src="/static/js/loans.js"></script>

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.dbcfg
+__pycache__/
+*.py[cod]
+.venv/
+data/
+*.db
+.pytest_cache/
+design_reference/

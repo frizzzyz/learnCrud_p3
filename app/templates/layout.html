@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf or '' }}">
+<link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+<title>{{ title }} · {{ app_name }}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+{% if user %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="brand-mark" src="/static/img/logo.svg" alt="" width="22" height="22">
+      <span class="brand-name">{{ app_name }}</span>
+    </div>
+    <nav class="nav" aria-label="Menu utama">
+      <a class="nav-item {{ 'is-active' if active_page == 'home' }}" href="/">
+        <span class="nav-ico" aria-hidden="true">◧</span>Beranda</a>
+      <a class="nav-item {{ 'is-active' if active_page == 'items' }}" href="/barang">
+        <span class="nav-ico" aria-hidden="true">▤</span>Barang</a>
+      {% if is_admin %}
+      <a class="nav-item {{ 'is-active' if active_page == 'categories' }}" href="/kategori">
+        <span class="nav-ico" aria-hidden="true">▦</span>Kategori</a>
+      {% endif %}
+      <a class="nav-item {{ 'is-active' if active_page == 'loans' }}" href="/peminjaman">
+        <span class="nav-ico" aria-hidden="true">⇄</span>Peminjaman</a>
+      {% if is_admin %}
+      <a class="nav-item {{ 'is-active' if active_page == 'users' }}" href="/pengguna">
+        <span class="nav-ico" aria-hidden="true">◎</span>Pengguna</a>
+      {% endif %}
+    </nav>
+    <div class="side-foot">
+      <div class="who">
+        <span class="who-name">{{ user.name }}</span>
+        <span class="who-role">{{ 'Admin' if user.role == 'admin' else 'Anggota' }}</span>
+      </div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ csrf or '' }}">
+        <button class="btn btn-quiet" type="submit">Keluar</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menu-toggle" type="button" aria-label="Buka menu"
+              aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="search" role="search">
+        <input id="global-search" type="search" placeholder="Cari barang atau peminjaman…"
+               aria-label="Cari">
+      </div>
+    </header>
+    <main class="content">
+      {{ content | safe }}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="auth-wrap">
+  {{ content | safe }}
+</main>
+{% endif %}
+<script src="/static/js/app.js"></script>
+</body>
+</html>

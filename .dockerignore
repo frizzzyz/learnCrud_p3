@@ -1,0 +1,17 @@
+# Rahasia dan artefak lokal tidak boleh masuk ke image.
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+*.db
+data/
+tests/
+design_reference/
+.git
+.gitignore
+.dockerignore
+Dockerfile

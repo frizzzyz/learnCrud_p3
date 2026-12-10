@@ -1,0 +1,65 @@
+<div class="page-head">
+  <div>
+    <h1>Pengguna</h1>
+    <p class="lede">Kelola akun admin dan anggota.</p>
+  </div>
+  <button class="btn btn-primary" id="add-user" type="button">+ Tambah pengguna</button>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Daftar akun</h2></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th class="right">Aksi</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.name }}</td>
+        <td class="mono">{{ u.email }}</td>
+        <td><span class="badge badge-role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ 'aktif' if u.is_active else 'nonaktif' }}</td>
+        <td class="right">
+          <button class="icon-btn" type="button" data-edit-user="{{ u.id }}"
+                  data-name="{{ u.name }}" data-email="{{ u.email }}"
+                  data-role="{{ u.role }}" data-active="{{ 1 if u.is_active else 0 }}"
+                  aria-label="Ubah {{ u.name }}">✎</button>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<dialog class="modal" id="user-modal">
+  <form id="user-form" method="dialog">
+    <h2 id="user-modal-title">Tambah pengguna</h2>
+    <input type="hidden" name="id">
+    <div class="form-grid">
+      <label>Nama<input name="name" required maxlength="120"></label>
+      <label>Email<input name="email" type="email" required maxlength="180"></label>
+      <label>Peran
+        <select name="role">
+          <option value="member">anggota</option>
+          <option value="admin">admin</option>
+        </select>
+      </label>
+      <label>Status
+        <select name="is_active">
+          <option value="1">aktif</option>
+          <option value="0">nonaktif</option>
+        </select>
+      </label>
+      <label class="span-2">Kata sandi
+        <input name="password" type="password" minlength="8" autocomplete="new-password"
+               placeholder="Kosongkan bila tidak diubah">
+      </label>
+    </div>
+    <p class="hint">Kata sandi wajib saat membuat akun baru.</p>
+    <div class="modal-actions">
+      <button class="btn btn-quiet" type="button" data-close>Tutup</button>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+<script src="/static/js/users.js"></script>

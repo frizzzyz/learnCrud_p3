@@ -1,0 +1,90 @@
+<div class="page-head">
+  <div>
+    <h1>Barang</h1>
+    <p class="lede">Stok tersedia dihitung dari peminjaman yang masih berjalan.</p>
+  </div>
+  {% if is_admin %}
+  <button class="btn btn-primary" id="add-item" type="button">+ Tambah barang</button>
+  {% endif %}
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Daftar barang</h2>
+    <div class="search search-inline">
+      <input id="table-search" type="search" placeholder="Cari barang…" aria-label="Cari barang">
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table class="table" id="items-table">
+    <thead>
+      <tr>
+        <th>Kode</th><th>Nama</th><th>Kategori</th>
+        <th class="num">Stok</th><th class="num">Dipinjam</th><th class="num">Tersedia</th>
+        <th>Kondisi</th>
+        {% if is_admin %}<th class="right">Aksi</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td class="mono">{{ row.item.code or '-' }}</td>
+        <td>{{ row.item.name }}</td>
+        <td>{{ row.item.category.name }}</td>
+        <td class="num">{{ row.item.stock_total }}</td>
+        <td class="num">{{ row.held }}</td>
+        <td class="num">
+          <span class="pill {{ 'pill-warn' if row.available == 0 else '' }}">{{ row.available }}</span>
+        </td>
+        <td><span class="badge badge-cond-{{ row.item.condition }}">{{ row.item.condition.replace('_', ' ') }}</span></td>
+        {% if is_admin %}
+        <td class="right">
+          <button class="icon-btn" type="button" data-edit-item="{{ row.item.id }}"
+                  data-name="{{ row.item.name }}" data-code="{{ row.item.code or '' }}"
+                  data-category-id="{{ row.item.category_id }}"
+                  data-stock-total="{{ row.item.stock_total }}"
+                  data-condition="{{ row.item.condition }}"
+                  data-description="{{ row.item.description or '' }}"
+                  aria-label="Ubah {{ row.item.name }}">✎</button>
+        </td>
+        {% endif %}
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="empty">Belum ada barang.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if is_admin %}
+<dialog class="modal" id="item-modal">
+  <form id="item-form" method="dialog">
+    <h2 id="item-modal-title">Tambah barang</h2>
+    <input type="hidden" name="id">
+    <div class="form-grid">
+      <label>Nama<input name="name" required maxlength="150"></label>
+      <label>Kode<input name="code" maxlength="40" placeholder="LP-001"></label>
+      <label>Kategori
+        <select name="category_id" required>
+          {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Stok total<input name="stock_total" type="number" min="0" value="0" required></label>
+      <label>Kondisi
+        <select name="condition">
+          <option value="baik">baik</option>
+          <option value="rusak_ringan">rusak ringan</option>
+          <option value="rusak_berat">rusak berat</option>
+        </select>
+      </label>
+      <label class="span-2">Deskripsi<textarea name="description" rows="3"></textarea></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-quiet" type="button" data-close>Tutup</button>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+<script src="/static/js/items.js"></script>

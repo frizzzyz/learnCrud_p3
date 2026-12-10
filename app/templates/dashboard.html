@@ -1,0 +1,54 @@
+<div class="page-head">
+  <div>
+    <h1>Beranda</h1>
+    <p class="lede">Ringkasan inventaris dan peminjaman.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <span class="stat-label">Barang aktif</span>
+    <span class="stat-value">{{ total_items }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">{{ 'Menunggu persetujuan' if is_admin else 'Pengajuan menunggu' }}</span>
+    <span class="stat-value">{{ pending }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Sedang dipinjam</span>
+    <span class="stat-value">{{ active }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">{{ 'Total transaksi' if is_admin else 'Transaksi saya' }}</span>
+    <span class="stat-value">{{ counts.values() | sum }}</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>{{ 'Transaksi terbaru' if is_admin else 'Peminjaman terbaru saya' }}</h2>
+    {% if not is_admin %}<a class="btn btn-primary btn-sm" href="/peminjaman">Ajukan peminjaman</a>{% endif %}
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        {% if is_admin %}<th>Peminjam</th>{% endif %}
+        <th>Mulai</th><th>Kembali</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for loan in recent %}
+      <tr>
+        {% if is_admin %}<td>{{ loan.user.name }}</td>{% endif %}
+        <td>{{ loan.loan_date | date }}</td>
+        <td>{{ loan.return_date | date }}</td>
+        <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ 4 if is_admin else 3 }}" class="empty">Belum ada transaksi.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
