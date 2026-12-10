@@ -1,12 +1,12 @@
 # Desain Data: Sistem Peminjaman Inventaris Kampus
 
-Sumber: [docs/kebutuhan.md](kebutuhan.md)
+Sumber: [kebutuhan.md](kebutuhan.md)
 
 ## 1. Ringkasan keputusan
 
 | Keputusan | Pilihan | Alasan |
 |---|---|---|
-| Database | MariaDB | Sesuai brief, dan lebih mudah dijalankan di VPS kecil |
+| Database | PostgreSQL | Brief menyebut MySQL/MariaDB; implementasi memakai PostgreSQL karena sudah tersedia di mesin target dan didukung penuh Alembic |
 | ORM | SQLAlchemy 2.0 | Sesuai brief |
 | Stok | `stock_total` tetap, stok tersedia dihitung | Menghindari drift stok |
 | Status pinjaman | ENUM terbatas | Alur harus pasti, bukan string bebas |
@@ -27,8 +27,9 @@ Denda, notifikasi email/WA, barcode/QR, analitik, aplikasi mobile. Sesuai bagian
 | id | INT PK | auto increment |
 | name | VARCHAR(120) | wajib |
 | email | VARCHAR(180) | wajib, unik (indeks) |
-| password_hash | VARCHAR(255) | wajib, Argon2id |
-| role | ENUM('admin','member') | default 'member' |
+| password_hash | VARCHAR(255) | wajib, Argon2id di atas scrypt, dengan pepper |
+| password_changed_at | DATETIME NULL | dipakai menolak sesi lama setelah ganti sandi |
+| role | VARCHAR(10) | default 'member', nilai dijaga enum aplikasi |
 | is_active | BOOLEAN | default 1 |
 | created_at | DATETIME | default now |
 
@@ -47,9 +48,9 @@ Denda, notifikasi email/WA, barcode/QR, analitik, aplikasi mobile. Sesuai bagian
 | id | INT PK | |
 | category_id | INT FK -> categories.id | wajib, RESTRICT on delete |
 | name | VARCHAR(150) | wajib |
-| code | VARCHAR(40) | unik, opsional (mis. "LP-001") |
+| code | VARCHAR(40) | unik untuk barang aktif, opsional (mis. "LP-001") |
 | stock_total | INT | wajib, >= 0 |
-| condition | ENUM('baik','rusak_ringan','rusak_berat') | default 'baik' |
+| condition | VARCHAR(20) | default 'baik', nilai dijaga enum aplikasi |
 | description | TEXT | opsional |
 | deleted_at | DATETIME NULL | soft delete |
 | created_at | DATETIME | default now |
@@ -65,7 +66,7 @@ status yang menahan stok (`approved`, `borrowed`). Ini aturan bisnis nomor 4 dan
 | user_id | INT FK -> users.id | wajib |
 | loan_date | DATE | tanggal mulai pinjam |
 | return_date | DATE | rencana kembali, >= loan_date |
-| status | ENUM('pending','approved','rejected','borrowed','returned') | default 'pending' |
+| status | VARCHAR(12) | default 'pending', nilai dijaga enum aplikasi |
 | note | TEXT | opsional, alasan penolakan |
 | decided_by | INT FK -> users.id NULL | admin yang memutuskan |
 | decided_at | DATETIME NULL | |
@@ -80,7 +81,7 @@ status yang menahan stok (`approved`, `borrowed`). Ini aturan bisnis nomor 4 dan
 | loan_id | INT FK -> loans.id | wajib, CASCADE |
 | item_id | INT FK -> items.id | wajib, RESTRICT |
 | quantity | INT | wajib, > 0 |
-| return_condition | ENUM(NULL,'baik','rusak_ringan','rusak_berat') | diisi saat kembali |
+| return_condition | VARCHAR(20) NULL | diisi saat kembali |
 
 Index unik `(loan_id, item_id)` agar satu barang tidak muncul dua kali di satu pinjaman.
 
@@ -95,7 +96,7 @@ Tambahan untuk kebutuhan audit (bagian 8).
 | action | VARCHAR(80) | mis. `loan.approve`, `item.delete` |
 | entity | VARCHAR(40) | nama tabel |
 | entity_id | INT NULL | |
-| detail | JSON/TEXT | ringkas, tanpa password |
+| detail | TEXT | ringkas, tanpa password |
 | created_at | DATETIME | |
 
 ## 4. Relasi
@@ -141,7 +142,7 @@ Index yang dibuat:
 
 - `users.email` unik
 - `categories.name` unik
-- `items.code` unik, `items.category_id`
+- `items.code` unik untuk baris yang `deleted_at IS NULL`, `items.category_id`
 - `loans.user_id`, `loans.status`
 - `loan_details.loan_id`, `loan_details.item_id`
 - `audit_logs.created_at`

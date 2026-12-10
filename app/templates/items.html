@@ -12,7 +12,8 @@
   <div class="card-head">
     <h2>Daftar barang</h2>
     <div class="search search-inline">
-      <input id="table-search" type="search" placeholder="Cari barang…" aria-label="Cari barang">
+      <label class="sr-only" for="table-search">Cari barang</label>
+      <input id="table-search" type="search" placeholder="Cari barang…">
     </div>
   </div>
   <div class="table-wrap">
@@ -36,7 +37,7 @@
         <td class="num">
           <span class="pill {{ 'pill-warn' if row.available == 0 else '' }}">{{ row.available }}</span>
         </td>
-        <td><span class="badge badge-cond-{{ row.item.condition }}">{{ row.item.condition.replace('_', ' ') }}</span></td>
+        <td><span class="badge badge-cond-{{ row.item.condition }}">{{ row.item.condition | condition }}</span></td>
         {% if is_admin %}
         <td class="right">
           <button class="icon-btn" type="button" data-edit-item="{{ row.item.id }}"
@@ -58,7 +59,7 @@
 </section>
 
 {% if is_admin %}
-<dialog class="modal" id="item-modal">
+<dialog class="modal" id="item-modal" aria-labelledby="item-modal-title">
   <form id="item-form" method="dialog">
     <h2 id="item-modal-title">Tambah barang</h2>
     <input type="hidden" name="id">
@@ -73,14 +74,16 @@
       <label>Stok total<input name="stock_total" type="number" min="0" value="0" required></label>
       <label>Kondisi
         <select name="condition">
-          <option value="baik">baik</option>
-          <option value="rusak_ringan">rusak ringan</option>
-          <option value="rusak_berat">rusak berat</option>
+          <option value="baik">Baik</option>
+          <option value="rusak_ringan">Rusak ringan</option>
+          <option value="rusak_berat">Rusak berat</option>
         </select>
       </label>
       <label class="span-2">Deskripsi<textarea name="description" rows="3"></textarea></label>
     </div>
+    <p class="alert" data-form-note role="alert"></p>
     <div class="modal-actions">
+      <button class="btn btn-danger" type="button" data-delete hidden>Hapus</button>
       <button class="btn btn-quiet" type="button" data-close>Tutup</button>
       <button class="btn btn-primary" type="submit">Simpan</button>
     </div>

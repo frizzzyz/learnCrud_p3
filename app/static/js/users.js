@@ -1,8 +1,12 @@
 const form = document.getElementById("user-form");
 const modal = document.getElementById("user-modal");
+const note = form.querySelector("[data-form-note]");
+const deleteButton = form.querySelector("[data-delete]");
 
 function openUser(user) {
   form.reset();
+  setNote(note, "");
+  if (deleteButton) deleteButton.hidden = !user;
   form.id.value = user ? user.id : "";
   document.getElementById("user-modal-title").textContent =
     user ? "Ubah pengguna" : "Tambah pengguna";
@@ -44,6 +48,17 @@ form.addEventListener("submit", async (event) => {
     });
     window.location.reload();
   } catch (error) {
-    window.alert(error.message);
+    setNote(note, error.message, true);
+  }
+});
+
+deleteButton.addEventListener("click", async () => {
+  const id = form.id.value;
+  if (!id || !window.confirm("Hapus akun ini? Akun yang punya riwayat pinjaman tidak bisa dihapus.")) return;
+  try {
+    await api(`/api/users/${id}`, { method: "DELETE" });
+    window.location.reload();
+  } catch (error) {
+    setNote(note, error.message, true);
   }
 });

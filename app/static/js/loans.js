@@ -11,6 +11,7 @@ function addLine() {
   const select = document.createElement("select");
   select.name = "item";
   select.required = true;
+  select.setAttribute("aria-label", "Barang");
   items.forEach((item) => {
     const option = document.createElement("option");
     option.value = item.id;
@@ -23,6 +24,7 @@ function addLine() {
   qty.min = "1";
   qty.value = "1";
   qty.required = true;
+  qty.setAttribute("aria-label", "Jumlah");
   row.append(select, qty);
   lines.append(row);
 }

@@ -30,7 +30,7 @@
   </div>
 </section>
 
-<dialog class="modal" id="category-modal">
+<dialog class="modal" id="category-modal" aria-labelledby="category-modal-title">
   <form id="category-form" method="dialog">
     <h2 id="category-modal-title">Tambah kategori</h2>
     <input type="hidden" name="id">
@@ -38,7 +38,9 @@
       <label class="span-2">Nama<input name="name" required maxlength="100"></label>
       <label class="span-2">Deskripsi<textarea name="description" rows="3"></textarea></label>
     </div>
+    <p class="alert" data-form-note role="alert"></p>
     <div class="modal-actions">
+      <button class="btn btn-danger" type="button" data-delete hidden>Hapus</button>
       <button class="btn btn-quiet" type="button" data-close>Tutup</button>
       <button class="btn btn-primary" type="submit">Simpan</button>
     </div>

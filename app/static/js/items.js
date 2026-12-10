@@ -1,8 +1,12 @@
 const modal = document.getElementById("item-modal");
 const form = document.getElementById("item-form");
+const note = form ? form.querySelector("[data-form-note]") : null;
+const deleteButton = form ? form.querySelector("[data-delete]") : null;
 
 function openItem(item) {
   form.reset();
+  setNote(note, "");
+  if (deleteButton) deleteButton.hidden = !item;
   form.id.value = item ? item.id : "";
   document.getElementById("item-modal-title").textContent =
     item ? "Ubah barang" : "Tambah barang";
@@ -51,7 +55,20 @@ if (form) {
       });
       window.location.reload();
     } catch (error) {
-      window.alert(error.message);
+      setNote(note, error.message, true);
+    }
+  });
+}
+
+if (deleteButton) {
+  deleteButton.addEventListener("click", async () => {
+    const id = form.id.value;
+    if (!id || !window.confirm("Hapus barang ini? Riwayat pinjaman tetap tersimpan.")) return;
+    try {
+      await api(`/api/items/${id}`, { method: "DELETE" });
+      window.location.reload();
+    } catch (error) {
+      setNote(note, error.message, true);
     }
   });
 }

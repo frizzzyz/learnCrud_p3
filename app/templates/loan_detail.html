@@ -4,7 +4,7 @@
     <h1>Peminjaman #{{ '%04d' % loan.id }}</h1>
     <p class="lede">{{ loan.user.name }} · diajukan {{ loan.created_at | date('%d %b %Y %H:%M') }}</p>
   </div>
-  <span class="badge badge-{{ loan.status }}">{{ loan.status }}</span>
+  <span class="badge badge-{{ loan.status }}">{{ loan.status | status }}</span>
 </div>
 
 <section class="card">
@@ -17,7 +17,7 @@
       <tr>
         <td>{{ d.item.name }}</td>
         <td class="num">{{ d.quantity }}</td>
-        <td>{{ d.return_condition.replace('_', ' ') if d.return_condition else '-' }}</td>
+        <td>{{ d.return_condition | condition if d.return_condition else '-' }}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -51,10 +51,10 @@
   <form id="return-form" class="form-grid" data-loan="{{ loan.id }}">
     {% for d in loan.details %}
     <label>{{ d.item.name }}
-      <select name="cond-{{ d.item_id }}" data-item="{{ d.item_id }}">
-        <option value="baik">baik</option>
-        <option value="rusak_ringan">rusak ringan</option>
-        <option value="rusak_berat">rusak berat</option>
+      <select name="cond-{{ d.item_id }}" data-item="{{ d.item_id }}" aria-label="Kondisi {{ d.item.name }}">
+        <option value="baik">Baik</option>
+        <option value="rusak_ringan">Rusak ringan</option>
+        <option value="rusak_berat">Rusak berat</option>
       </select>
     </label>
     {% endfor %}

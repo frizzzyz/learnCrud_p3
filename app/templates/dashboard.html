@@ -43,7 +43,7 @@
         {% if is_admin %}<td>{{ loan.user.name }}</td>{% endif %}
         <td>{{ loan.loan_date | date }}</td>
         <td>{{ loan.return_date | date }}</td>
-        <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+        <td><span class="badge badge-{{ loan.status }}">{{ loan.status | status }}</span></td>
       </tr>
     {% else %}
       <tr><td colspan="{{ 4 if is_admin else 3 }}" class="empty">Belum ada transaksi.</td></tr>

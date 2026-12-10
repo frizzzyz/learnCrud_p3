@@ -16,8 +16,8 @@
       <tr>
         <td>{{ u.name }}</td>
         <td class="mono">{{ u.email }}</td>
-        <td><span class="badge badge-role-{{ u.role }}">{{ u.role }}</span></td>
-        <td>{{ 'aktif' if u.is_active else 'nonaktif' }}</td>
+        <td><span class="badge badge-role-{{ u.role }}">{{ u.role | role }}</span></td>
+        <td>{{ 'Aktif' if u.is_active else 'Nonaktif' }}</td>
         <td class="right">
           <button class="icon-btn" type="button" data-edit-user="{{ u.id }}"
                   data-name="{{ u.name }}" data-email="{{ u.email }}"
@@ -25,13 +25,15 @@
                   aria-label="Ubah {{ u.name }}">✎</button>
         </td>
       </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">Belum ada akun.</td></tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 </section>
 
-<dialog class="modal" id="user-modal">
+<dialog class="modal" id="user-modal" aria-labelledby="user-modal-title">
   <form id="user-form" method="dialog">
     <h2 id="user-modal-title">Tambah pengguna</h2>
     <input type="hidden" name="id">
@@ -40,14 +42,14 @@
       <label>Email<input name="email" type="email" required maxlength="180"></label>
       <label>Peran
         <select name="role">
-          <option value="member">anggota</option>
-          <option value="admin">admin</option>
+          <option value="member">Anggota</option>
+          <option value="admin">Admin</option>
         </select>
       </label>
       <label>Status
         <select name="is_active">
-          <option value="1">aktif</option>
-          <option value="0">nonaktif</option>
+          <option value="1">Aktif</option>
+          <option value="0">Nonaktif</option>
         </select>
       </label>
       <label class="span-2">Kata sandi
@@ -56,7 +58,9 @@
       </label>
     </div>
     <p class="hint">Kata sandi wajib saat membuat akun baru.</p>
+    <p class="alert" data-form-note role="alert"></p>
     <div class="modal-actions">
+      <button class="btn btn-danger" type="button" data-delete hidden>Hapus</button>
       <button class="btn btn-quiet" type="button" data-close>Tutup</button>
       <button class="btn btn-primary" type="submit">Simpan</button>
     </div>

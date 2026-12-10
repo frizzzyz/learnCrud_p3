@@ -5,18 +5,19 @@
   </div>
 </div>
 
-<div class="tabs" role="tablist">
+<nav class="tabs" aria-label="Filter status">
   <a class="tab {{ 'is-active' if not status_filter }}" href="/peminjaman">Semua</a>
   {% for s in statuses %}
-  <a class="tab {{ 'is-active' if status_filter == s }}" href="/peminjaman?status={{ s }}">{{ s }}</a>
+  <a class="tab {{ 'is-active' if status_filter == s }}" href="/peminjaman?status={{ s }}">{{ s | status }}</a>
   {% endfor %}
-</div>
+</nav>
 
 <section class="card">
   <div class="card-head">
     <h2>Transaksi</h2>
     <div class="search search-inline">
-      <input id="table-search" type="search" placeholder="Cari peminjam…" aria-label="Cari">
+      <label class="sr-only" for="table-search">Cari peminjam</label>
+      <input id="table-search" type="search" placeholder="Cari peminjam…">
     </div>
   </div>
   <div class="table-wrap">
@@ -31,7 +32,7 @@
         <td>{{ loan.user.name }}</td>
         <td>{{ loan.loan_date | date }}</td>
         <td>{{ loan.return_date | date }}</td>
-        <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+        <td><span class="badge badge-{{ loan.status }}">{{ loan.status | status }}</span></td>
         <td class="right">
           <a class="btn btn-quiet btn-sm" href="/peminjaman/{{ loan.id }}">Lihat</a>
         </td>

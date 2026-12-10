@@ -6,7 +6,7 @@ Semua alur menjaga stok tetap konsisten dan tercatat di audit log.
 
 - Kebutuhan: [docs/kebutuhan.md](docs/kebutuhan.md)
 - Desain data: [docs/data-design.md](docs/data-design.md)
-- Referensi UI: `design_reference/`
+- Referensi UI: `design_reference/` (lokal, tidak ikut repo)
 
 ## Stack
 
@@ -14,7 +14,7 @@ Semua alur menjaga stok tetap konsisten dan tercatat di audit log.
 |---|---|
 | Backend | FastAPI + Uvicorn |
 | ORM & migrasi | SQLAlchemy 2.0 + Alembic |
-| Database | PostgreSQL 18 (port lokal 3308 di mesin ini) |
+| Database | PostgreSQL 18 |
 | Template | Jinja2 (server-rendered) |
 | Password | HMAC-SHA256 + scrypt + Argon2id |
 | Sesi | Cookie bertanda tangan HMAC, HttpOnly, SameSite=Strict |
@@ -32,6 +32,10 @@ app/
   security.py    hash password, sesi, CSRF
   deps.py        current_user, require_admin
   middleware.py  CSRF, header, penjagaan halaman
+  ratelimit.py   batas percobaan login dan daftar
+  templates.py   filter Jinja (tanggal, label status)
+  seed.py        contoh kategori
+  initdb.py      buat tabel tanpa migrasi (uji cepat)
   routers/
     pages.py     halaman HTML
     api.py       API JSON
